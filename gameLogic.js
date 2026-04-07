@@ -1,5 +1,5 @@
 export const GRID_SIZE = 15;
-export const TICK_MS = 180;
+export const TICK_MS = 360;
 
 export const DIRECTIONS = {
   up: { x: 0, y: -1 },
@@ -69,19 +69,9 @@ export function advanceGame(state, requestedDirection, rng = Math.random) {
 
   const head = state.snake[0];
   const nextHead = {
-    x: head.x + nextDirection.x,
-    y: head.y + nextDirection.y,
+    x: (head.x + nextDirection.x + state.size) % state.size,
+    y: (head.y + nextDirection.y + state.size) % state.size,
   };
-
-  const outOfBounds =
-    nextHead.x < 0 ||
-    nextHead.y < 0 ||
-    nextHead.x >= state.size ||
-    nextHead.y >= state.size;
-
-  if (outOfBounds) {
-    return { ...state, direction: nextDirection, status: "gameover" };
-  }
 
   const grows = state.food && pointsEqual(nextHead, state.food);
   const nextSnake = [nextHead, ...state.snake];

@@ -16,6 +16,7 @@ const restartButton = document.querySelector("#restart-button");
 const controlButtons = document.querySelectorAll("[data-direction]");
 
 const cellSize = canvas.width / GRID_SIZE;
+const segmentInset = cellSize * 0.08;
 let state = createInitialState();
 let nextDirection = null;
 let timerId = null;
@@ -36,9 +37,104 @@ function syncStatus() {
   }
 }
 
-function drawCell(x, y, fill) {
+function drawRoundedRect(x, y, width, height, radius, fill) {
   context.fillStyle = fill;
-  context.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+  context.beginPath();
+  context.roundRect(x, y, width, height, radius);
+  context.fill();
+}
+
+function drawFood(x, y) {
+  const centerX = x * cellSize + cellSize / 2;
+  const centerY = y * cellSize + cellSize / 2;
+  const radius = cellSize * 0.28;
+
+  context.fillStyle = "#cb4b3f";
+  context.beginPath();
+  context.arc(centerX, centerY, radius, 0, Math.PI * 2);
+  context.fill();
+}
+
+function drawSnake() {
+  const radius = cellSize * 0.24;
+
+  for (let index = state.snake.length - 1; index >= 0; index -= 1) {
+    const segment = state.snake[index];
+    const isHead = index === 0;
+    const isTail = index === state.snake.length - 1;
+    const x = segment.x * cellSize + segmentInset;
+    const y = segment.y * cellSize + segmentInset;
+    const size = cellSize - segmentInset * 2;
+    const fill = isHead ? "#244c2a" : "#3f7140";
+
+    drawRoundedRect(x, y, size, size, radius, fill);
+
+    if (!isHead && !isTail) {
+      context.fillStyle = "#4f8650";
+      context.beginPath();
+      context.arc(
+        segment.x * cellSize + cellSize / 2,
+        segment.y * cellSize + cellSize / 2,
+        cellSize * 0.14,
+        0,
+        Math.PI * 2
+      );
+      context.fill();
+    }
+  }
+
+  const head = state.snake[0];
+  const headX = head.x * cellSize;
+  const headY = head.y * cellSize;
+  const eyeOffset = cellSize * 0.24;
+  const eyeRadius = cellSize * 0.06;
+
+  let eyes = [
+    [headX + cellSize * 0.68, headY + cellSize * 0.32],
+    [headX + cellSize * 0.68, headY + cellSize * 0.68],
+  ];
+
+  if (state.direction.x === -1) {
+    eyes = [
+      [headX + cellSize * 0.32, headY + cellSize * 0.32],
+      [headX + cellSize * 0.32, headY + cellSize * 0.68],
+    ];
+  } else if (state.direction.y === -1) {
+    eyes = [
+      [headX + cellSize * 0.32, headY + cellSize * 0.32],
+      [headX + cellSize * 0.68, headY + cellSize * 0.32],
+    ];
+  } else if (state.direction.y === 1) {
+    eyes = [
+      [headX + cellSize * 0.32, headY + cellSize * 0.68],
+      [headX + cellSize * 0.68, headY + cellSize * 0.68],
+    ];
+  }
+
+  context.fillStyle = "#f7f1df";
+  eyes.forEach(([eyeX, eyeY]) => {
+    context.beginPath();
+    context.arc(eyeX, eyeY, eyeRadius, 0, Math.PI * 2);
+    context.fill();
+  });
+
+  context.strokeStyle = "#1c2318";
+  context.lineWidth = 2;
+  context.beginPath();
+  if (state.direction.x === 1) {
+    context.moveTo(headX + cellSize * 0.82, headY + cellSize * 0.5);
+    context.lineTo(headX + cellSize * 0.95, headY + cellSize * 0.5);
+  } else if (state.direction.x === -1) {
+    context.moveTo(headX + cellSize * 0.18, headY + cellSize * 0.5);
+    context.lineTo(headX + cellSize * 0.05, headY + cellSize * 0.5);
+  } else if (state.direction.y === -1) {
+    context.moveTo(headX + cellSize * 0.5, headY + cellSize * 0.18);
+    context.lineTo(headX + cellSize * 0.5, headY + cellSize * 0.05);
+  } else {
+    context.moveTo(headX + cellSize * 0.5, headY + cellSize * 0.82);
+    context.lineTo(headX + cellSize * 0.5, headY + cellSize * 0.95);
+  }
+  context.stroke();
 }
 
 function drawBoard() {
@@ -63,12 +159,10 @@ function drawBoard() {
   }
 
   if (state.food) {
-    drawCell(state.food.x, state.food.y, "#cb4b3f");
+    drawFood(state.food.x, state.food.y);
   }
 
-  state.snake.forEach((segment, index) => {
-    drawCell(segment.x, segment.y, index === 0 ? "#244c2a" : "#356d3c");
-  });
+  drawSnake();
 }
 
 function render() {
