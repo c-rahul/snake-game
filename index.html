@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Snake</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <section class="panel">
+        <div class="panel__header">
+          <div>
+            <p class="eyebrow">Classic Arcade</p>
+            <h1>Snake</h1>
+          </div>
+          <div class="scoreboard">
+            <p>Score</p>
+            <strong id="score">0</strong>
+          </div>
+        </div>
+
+        <div class="status-row">
+          <p id="status">Press Start to play.</p>
+          <div class="actions">
+            <button id="start-button" type="button">Start</button>
+            <button id="pause-button" type="button">Pause</button>
+            <button id="restart-button" type="button">Restart</button>
+          </div>
+        </div>
+
+        <div class="board-shell">
+          <canvas
+            id="game-board"
+            width="360"
+            height="360"
+            aria-label="Snake game board"
+          ></canvas>
+        </div>
+
+        <div class="instructions">
+          <p>Use arrow keys or WASD to move.</p>
+          <p>Eat food, grow longer, and avoid walls or your own tail.</p>
+        </div>
+
+        <div class="controls" aria-label="On-screen controls">
+          <button data-direction="up" type="button">Up</button>
+          <div class="controls__row">
+            <button data-direction="left" type="button">Left</button>
+            <button data-direction="down" type="button">Down</button>
+            <button data-direction="right" type="button">Right</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
