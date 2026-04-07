@@ -1,5 +1,5 @@
 export const GRID_SIZE = 15;
-export const TICK_MS = 140;
+export const TICK_MS = 180;
 
 export const DIRECTIONS = {
   up: { x: 0, y: -1 },
